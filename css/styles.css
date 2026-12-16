@@ -78,11 +78,17 @@ body {
 
 /* Dark mode overrides for semantic Tailwind utility classes */
 html.dark .bg-white { background-color: var(--bg-surface) !important; }
+html.dark .bg-white\/95,
+html.dark .tab-nav-bar {
+  background-color: rgba(17, 24, 39, 0.94) !important;
+  border-color: #1F2937 !important;
+}
 html.dark .bg-slate-50,
 html.dark .bg-slate-50\/90,
 html.dark .bg-slate-50\/70,
 html.dark .bg-slate-50\/60 { background-color: var(--bg-surface-muted) !important; }
 html.dark .bg-slate-100 { background-color: #1E293B !important; }
+html.dark .bg-slate-200\/70,
 html.dark .bg-slate-200\/80 { background-color: #1E293B !important; }
 html.dark .border-slate-100 { border-color: #1E293B !important; }
 html.dark .border-slate-200,
@@ -109,6 +115,7 @@ html.dark .border-\[\#BFDBFE\],
 html.dark .border-blue-200 { border-color: rgba(96, 165, 250, 0.35) !important; }
 html.dark .bg-amber-50,
 html.dark .bg-amber-50\/50,
+html.dark .bg-amber-50\/70,
 html.dark .bg-\[\#FFFBEB\] { background-color: rgba(245, 158, 11, 0.12) !important; }
 html.dark .border-amber-200,
 html.dark .border-amber-200\/80,
