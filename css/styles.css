@@ -1,0 +1,392 @@
+/* ==========================================================================
+   SteelAtlas v2.0 — Sistema de Diseño Metalúrgico Industrial (Light & Dark)
+   Autor: Erick Basurto Valdivieso
+   ========================================================================== */
+
+:root {
+  --bg-page: #F3F5F8;
+  --bg-surface: #FFFFFF;
+  --bg-surface-muted: #F8FAFC;
+  --bg-elevated: #FFFFFF;
+  --border-card: #E2E8F0;
+  --border-strong: #CBD5E1;
+  --text-primary: #0F172A;
+  --text-secondary: #334155;
+  --text-muted: #64748B;
+  --accent-steel: #1E3A8A;
+  --accent-steel-soft: #EFF6FF;
+  --accent-steel-border: #BFDBFE;
+  --accent-amber: #D97706;
+  --accent-amber-soft: #FFFBEB;
+  --card-shadow: 0 1px 3px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
+  --grid-dot: rgba(148, 163, 184, 0.16);
+}
+
+html.dark {
+  --bg-page: #0B1120;
+  --bg-surface: #111827;
+  --bg-surface-muted: #0F172A;
+  --bg-elevated: #172033;
+  --border-card: #1F2937;
+  --border-strong: #334155;
+  --text-primary: #F1F5F9;
+  --text-secondary: #CBD5E1;
+  --text-muted: #94A3B8;
+  --accent-steel: #60A5FA;
+  --accent-steel-soft: rgba(37, 99, 235, 0.16);
+  --accent-steel-border: rgba(96, 165, 250, 0.35);
+  --accent-amber: #F59E0B;
+  --accent-amber-soft: rgba(245, 158, 11, 0.14);
+  --card-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+  --grid-dot: rgba(51, 65, 85, 0.35);
+  color-scheme: dark;
+}
+
+body {
+  background-color: var(--bg-page);
+  background-image: radial-gradient(var(--grid-dot) 1px, transparent 1px);
+  background-size: 22px 22px;
+  color: var(--text-primary);
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.font-display {
+  font-family: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+}
+
+.font-mono-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Cards & Surfaces */
+.sci-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-card);
+  border-radius: 0.875rem;
+  box-shadow: var(--card-shadow);
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.2s ease;
+}
+
+.sci-subcard {
+  background-color: var(--bg-surface-muted);
+  border: 1px solid var(--border-card);
+  border-radius: 0.75rem;
+}
+
+/* Dark mode overrides for semantic Tailwind utility classes */
+html.dark .bg-white { background-color: var(--bg-surface) !important; }
+html.dark .bg-slate-50,
+html.dark .bg-slate-50\/90,
+html.dark .bg-slate-50\/70,
+html.dark .bg-slate-50\/60 { background-color: var(--bg-surface-muted) !important; }
+html.dark .bg-slate-100 { background-color: #1E293B !important; }
+html.dark .bg-slate-200\/80 { background-color: #1E293B !important; }
+html.dark .border-slate-100 { border-color: #1E293B !important; }
+html.dark .border-slate-200,
+html.dark .border-slate-200\/90,
+html.dark .border-slate-200\/80,
+html.dark .border-slate-300,
+html.dark .border-slate-300\/70 { border-color: #334155 !important; }
+html.dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]) { border-color: #1E293B !important; }
+html.dark .divide-slate-200 > :not([hidden]) ~ :not([hidden]) { border-color: #334155 !important; }
+html.dark .text-slate-900 { color: #F8FAFC !important; }
+html.dark .text-slate-800 { color: #E2E8F0 !important; }
+html.dark .text-slate-700 { color: #CBD5E1 !important; }
+html.dark .text-slate-600 { color: #94A3B8 !important; }
+html.dark .text-slate-500 { color: #94A3B8 !important; }
+html.dark .text-slate-400 { color: #64748B !important; }
+html.dark .text-\[\#1E3A8A\] { color: #60A5FA !important; }
+html.dark .text-\[\#B45309\] { color: #FBBF24 !important; }
+html.dark .text-\[\#D97706\] { color: #F59E0B !important; }
+html.dark .bg-\[\#EFF6FF\]\/60,
+html.dark .bg-\[\#EFF6FF\]\/40,
+html.dark .bg-\[\#EFF6FF\],
+html.dark .bg-blue-50 { background-color: rgba(37, 99, 235, 0.16) !important; }
+html.dark .border-\[\#BFDBFE\],
+html.dark .border-blue-200 { border-color: rgba(96, 165, 250, 0.35) !important; }
+html.dark .bg-amber-50,
+html.dark .bg-amber-50\/50,
+html.dark .bg-\[\#FFFBEB\] { background-color: rgba(245, 158, 11, 0.12) !important; }
+html.dark .border-amber-200,
+html.dark .border-amber-200\/80,
+html.dark .border-\[\#FDE68A\] { border-color: rgba(245, 158, 11, 0.32) !important; }
+html.dark .text-amber-950,
+html.dark .text-amber-900\/90 { color: #FDE68A !important; }
+html.dark .bg-emerald-50,
+html.dark .bg-emerald-50\/60 { background-color: rgba(16, 185, 129, 0.13) !important; }
+html.dark .border-emerald-200 { border-color: rgba(16, 185, 129, 0.32) !important; }
+html.dark .text-emerald-700,
+html.dark .text-emerald-800,
+html.dark .text-emerald-900 { color: #6EE7B7 !important; }
+html.dark .bg-rose-50,
+html.dark .bg-rose-50\/60 { background-color: rgba(244, 63, 94, 0.14) !important; }
+html.dark .border-rose-200 { border-color: rgba(244, 63, 94, 0.32) !important; }
+html.dark .text-rose-700,
+html.dark .text-rose-800,
+html.dark .text-rose-900 { color: #FDA4AF !important; }
+html.dark .hover\:bg-slate-50:hover,
+html.dark .hover\:bg-slate-50\/90:hover { background-color: #1E293B !important; }
+html.dark .hover\:bg-slate-100:hover { background-color: #334155 !important; }
+html.dark input,
+html.dark select {
+  background-color: #0F172A !important;
+  color: #F1F5F9 !important;
+  border-color: #334155 !important;
+}
+
+/* Navigation Tabs */
+.nav-scroll::-webkit-scrollbar { height: 4px; }
+.nav-scroll::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 999px; }
+
+.tab-btn {
+  position: relative;
+  transition: all 0.16s ease;
+  color: var(--text-muted);
+}
+
+.tab-btn:hover {
+  color: var(--text-primary);
+  background-color: var(--accent-steel-soft);
+}
+
+.tab-btn.active {
+  color: var(--accent-steel);
+  background-color: var(--accent-steel-soft);
+  border-color: var(--accent-steel-border);
+  font-weight: 600;
+}
+
+.tab-btn.active::after {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  left: 0.65rem;
+  right: 0.65rem;
+  height: 2.5px;
+  background-color: var(--accent-steel);
+  border-radius: 2px;
+}
+
+.tab-panel {
+  display: none;
+}
+
+.tab-panel.active {
+  display: block;
+  animation: panelFadeIn 0.22s ease-out;
+}
+
+@keyframes panelFadeIn {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Custom Range Sliders */
+input[type="range"].sci-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  background: var(--border-strong);
+  border-radius: 999px;
+  outline: none;
+}
+
+input[type="range"].sci-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #1E3A8A;
+  border: 2.5px solid #FFFFFF;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.35);
+  cursor: pointer;
+  transition: transform 0.12s ease;
+}
+
+input[type="range"].sci-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.1);
+}
+
+html.dark input[type="range"].sci-slider::-webkit-slider-thumb {
+  background: #60A5FA;
+  border-color: #0F172A;
+}
+
+input[type="range"].sci-slider::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #1E3A8A;
+  border: 2.5px solid #FFFFFF;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.35);
+  cursor: pointer;
+}
+
+html.dark input[type="range"].sci-slider::-moz-range-thumb {
+  background: #60A5FA;
+  border-color: #0F172A;
+}
+
+/* Scrollbar for Data Table */
+.table-scroll::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.table-scroll::-webkit-scrollbar-track {
+  background: var(--bg-surface-muted);
+  border-radius: 4px;
+}
+
+.table-scroll::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 4px;
+}
+
+.table-scroll::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
+}
+
+/* Modals & Command Palette */
+.modal-backdrop {
+  background-color: rgba(15, 23, 42, 0.62);
+  backdrop-filter: blur(4px);
+}
+
+.kbd-pill {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  padding: 2px 6px;
+  border-radius: 5px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface-muted);
+  color: var(--text-muted);
+}
+
+/* Bridge & Action Pills */
+.bridge-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.28rem 0.55rem;
+  border-radius: 0.45rem;
+  font-size: 11px;
+  font-weight: 600;
+  border: 1px solid var(--border-card);
+  background: var(--bg-surface-muted);
+  color: var(--text-secondary);
+  transition: all 0.14s ease;
+}
+
+.bridge-btn:hover {
+  border-color: var(--accent-steel-border);
+  background: var(--accent-steel-soft);
+  color: var(--accent-steel);
+  transform: translateY(-1px);
+}
+
+.bridge-btn.is-pinned {
+  background: var(--accent-amber-soft);
+  border-color: rgba(217, 119, 6, 0.45);
+  color: var(--accent-amber);
+}
+
+/* Toast Notifications */
+#toast-container {
+  position: fixed;
+  bottom: 1.25rem;
+  right: 1.25rem;
+  z-index: 70;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  pointer-events: none;
+}
+
+.toast-item {
+  pointer-events: auto;
+  background: #0F172A;
+  color: #F8FAFC;
+  border: 1px solid #334155;
+  padding: 0.65rem 0.95rem;
+  border-radius: 0.75rem;
+  font-size: 0.78rem;
+  font-weight: 500;
+  box-shadow: 0 10px 25px rgba(15, 23, 42, 0.28);
+  animation: toastSlide 0.2s ease-out;
+}
+
+@keyframes toastSlide {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Print Styles */
+#datasheet-print-root {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: landscape;
+    margin: 10mm;
+  }
+  body {
+    background: #FFFFFF !important;
+    background-image: none !important;
+    color: #0F172A !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .tab-panel {
+    display: block !important;
+    opacity: 1 !important;
+    page-break-before: always;
+    break-before: page;
+  }
+  #panel-tab1 {
+    page-break-before: auto;
+    break-before: auto;
+  }
+  .sci-card {
+    box-shadow: none !important;
+    border: 1px solid #CBD5E1 !important;
+    background: #FFFFFF !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .table-scroll {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+  #tabla-registros-wrap {
+    max-height: 400px !important;
+    overflow: hidden !important;
+  }
+  .js-plotly-plot {
+    width: 100% !important;
+  }
+  canvas.lab-canvas {
+    max-width: 100% !important;
+    height: auto !important;
+  }
+
+  /* Single-page Datasheet Print Mode */
+  body.printing-datasheet > *:not(#datasheet-print-root) {
+    display: none !important;
+  }
+  body.printing-datasheet #datasheet-print-root {
+    display: block !important;
+    padding: 0;
+    margin: 0;
+    background: #FFFFFF !important;
+    color: #0F172A !important;
+  }
+}
