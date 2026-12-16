@@ -1,4 +1,19 @@
+"""Procesamiento, auditoría y análisis estadístico de aceros SAE/AISI.
+
+Este módulo lee el dataset crudo ``Steel- Property and Composition (Carbon Steel).csv``,
+aplica correcciones documentadas de anomalías físicas y errores de OCR, clasifica
+los 190 registros por familia SAE y condición termomecánica, ejecuta regresiones
+lineales frente al contenido de carbono (% C) y pruebas de contraste (ANOVA y
+Kruskal–Wallis), y exporta el resultado auditado en ``datos_procesados.json``.
+
+Autor: Erick Basurto Valdivieso
+"""
+
+from __future__ import annotations
+
 import json
+from typing import Any
+
 import numpy as np
 import pandas as pd
 from scipy import stats
@@ -8,51 +23,59 @@ ARCHIVO_SALIDA = "datos_procesados.json"
 
 
 def clasificar_familia(grade: str) -> str:
+    """Clasifica un grado SAE/AISI en su familia metalúrgica principal."""
     g = str(grade).strip()
     if g.startswith("10"):
         return "10xx (Carbono simple)"
-    elif g.startswith(("11", "12")):
+    if g.startswith(("11", "12")):
         return "11xx/12xx (Resulfurados)"
-    elif g.startswith("15"):
+    if g.startswith("15"):
         return "15xx (Alto Manganeso)"
-    else:
-        return "Aleados (41xx, 43xx, etc.)"
+    return "Aleados (41xx, 43xx, etc.)"
 
 
 def clasificar_condicion(cond: str) -> str:
+    """Estandariza la cadena de condición térmica o mecánica en 8 categorías."""
     c = str(cond).lower().replace("\n", " ")
     # Corregir errores tipográficos de OCR en el CSV original
     c = c.replace("rotted", "rolled").replace("orawn", "drawn")
     if "spheroidized" in c:
         return "Esferoidizado + Estirado en frío"
-    elif "quenched" in c or "tempered" in c:
+    if "quenched" in c or "tempered" in c:
         return "Templado y Revenido (Q&T)"
-    elif "normalized" in c and "cold drawn" in c:
+    if "normalized" in c and "cold drawn" in c:
         return "Normalizado + Estirado en frío"
-    elif "annealed" in c and "cold drawn" in c:
+    if "annealed" in c and "cold drawn" in c:
         return "Recocido + Estirado en frío"
-    elif "normalized" in c:
+    if "normalized" in c:
         return "Normalizado (Normalized)"
-    elif "annealed" in c:
+    if "annealed" in c:
         return "Recocido (Annealed)"
-    elif "cold drawn" in c:
+    if "cold drawn" in c:
         return "Estirado en frío (Cold drawn)"
-    elif "hot rolled" in c:
+    if "hot rolled" in c:
         return "Laminado en caliente (Hot rolled)"
     return "Otro"
 
 
-def main():
+def main() -> None:
+    """Ejecuta la auditoría completa del CSV y genera ``datos_procesados.json``."""
     # 1. Cargar base de datos original
     df = pd.read_csv(ARCHIVO_CSV)
     total_registros = len(df)
 
     # 2. Auditoría y corrección documentada de anomalías del CSV
-    anomalias = [
+    anomalias: list[dict[str, str]] = [
         {
             "registro": "Filas 120–121 (SAE 12L14)",
-            "problema": "C (Max) registrado como 15.0%, valor físicamente imposible para un acero (el hierro fundido inicia en ~2.1% C).",
-            "decision": "Se corrigió a 0.15% C conforme a la especificación SAE 12L14 (error de punto decimal en la captura).",
+            "problema": (
+                "C (Max) registrado como 15.0%, valor físicamente imposible para un acero "
+                "(el hierro fundido inicia en ~2.1% C)."
+            ),
+            "decision": (
+                "Se corrigió a 0.15% C conforme a la especificación SAE 12L14 "
+                "(error de punto decimal en la captura)."
+            ),
         },
         {
             "registro": "Fila 149 (SAE 4150 Normalizado)",
@@ -62,12 +85,21 @@ def main():
         {
             "registro": "Fila 147 (SAE 4140 Recocido)",
             "problema": "YS (MPa) = 915 MPa superaba al UTS = 655 MPa, mientras que YS (ksi) = 60 ksi.",
-            "decision": "Se corrigió YS (MPa) = 414 MPa (equivalente a 60 ksi) para mantener coherencia física (YS < UTS).",
+            "decision": (
+                "Se corrigió YS (MPa) = 414 MPa (equivalente a 60 ksi) para mantener "
+                "coherencia física (YS < UTS)."
+            ),
         },
         {
             "registro": "Múltiples filas (texto y unidades)",
-            "problema": "Errores de OCR ('Cold Orawn', 'Hot rotted'), comas decimales ('40,2'), durezas etiquetadas como '269 HRB' en columna HB y P(Max)=35 expresado en milésimas.",
-            "decision": "Se estandarizaron etiquetas, se convirtieron comas a punto decimal, se extrajo el valor numérico de HB y se normalizó P(Max) > 1 dividiendo entre 1000.",
+            "problema": (
+                "Errores de OCR ('Cold Orawn', 'Hot rotted'), comas decimales ('40,2'), "
+                "durezas etiquetadas como '269 HRB' en columna HB y P(Max)=35 expresado en milésimas."
+            ),
+            "decision": (
+                "Se estandarizaron etiquetas, se convirtieron comas a punto decimal, se extrajo "
+                "el valor numérico de HB y se normalizó P(Max) > 1 dividiendo entre 1000."
+            ),
         },
     ]
 
@@ -97,7 +129,7 @@ def main():
     df["Es_Carbono_Simple"] = df["Familia_SAE"] == "10xx (Carbono simple)"
     df["Condicion_Grupo"] = df["Conditions"].apply(clasificar_condicion)
 
-    # Propuesta propia: Índice de Compromiso Resistencia–Ductilidad (Tenacidad estimada ~ MJ/m^3)
+    # Índice de Compromiso Resistencia–Ductilidad (Tenacidad estimada ~ MJ/m^3)
     df["Indice_Tenacidad"] = (df["UTS (MPa)"] * (df["Elongation (%)"] / 100.0)).round(2)
 
     # 3. Correlaciones %C vs propiedades mecánicas (Todos vs. Solo aceros 10xx)
@@ -107,7 +139,7 @@ def main():
         "Hardness_clean": "Dureza_HB",
         "Elongation (%)": "Elongacion",
     }
-    correlaciones = {}
+    correlaciones: dict[str, dict[str, Any]] = {}
     for nombre_sub, sub_df in [("todos", df), ("solo_10xx", df[df["Es_Carbono_Simple"]])]:
         correlaciones[nombre_sub] = {}
         for col, etiqueta in propiedades.items():
@@ -130,7 +162,7 @@ def main():
         "Normalizado (Normalized)",
         "Recocido (Annealed)",
     ]
-    analisis_anova = {}
+    analisis_anova: dict[str, Any] = {}
     for col, etiqueta in propiedades.items():
         muestras = [df[df["Condicion_Grupo"] == g][col].dropna().values for g in grupos_anova]
         shapiro_p = [round(float(stats.shapiro(m)[1]), 4) for m in muestras]
@@ -196,40 +228,71 @@ def main():
             "indice_tenacidad": float(row["Indice_Tenacidad"]),
         })
 
-    # 7. Metodología explicada de forma simple para integrarla de manera discreta en la web
+    # 7. Metodología explicada de forma clara para integrarla en el modal de la web
     metodologia_simple = {
         "titulo": "Metodología y Pasos del Análisis",
-        "resumen": "Todo el procesamiento matemático y estadístico se realizó de forma reproducible en Python antes de construir la visualización interactiva.",
+        "resumen": (
+            "Todo el procesamiento matemático y estadístico se realizó de forma reproducible "
+            "en Python antes de construir la visualización interactiva."
+        ),
         "pasos": [
             {
                 "paso": "1. Inspección y Auditoría Física",
-                "descripcion": "Revisamos los 190 registros del CSV verificando coherencia metalúrgica (que UTS > YS, que el %C estuviera dentro del rango de aceros y que las unidades MPa/ksi coincidieran). Se corrigieron 3 errores de captura/OCR y se normalizaron etiquetas duplicadas.",
+                "descripcion": (
+                    "Revisamos los 190 registros del CSV verificando coherencia metalúrgica "
+                    "(que UTS > YS, que el %C estuviera dentro del rango de aceros y que las "
+                    "unidades MPa/ksi coincidieran). Se corrigieron 3 errores de captura/OCR "
+                    "y se normalizaron etiquetas duplicadas."
+                ),
             },
             {
                 "paso": "2. Clasificación por Familia SAE y Tratamiento",
-                "descripcion": "Separamos los aceros al carbono simples (serie 10xx, n=87) de los resulfurados (11xx/12xx), al manganeso (15xx) y de baja aleación (41xx, 43xx, etc.). Agrupamos las 46 variantes de texto de procesamiento en 8 categorías metalúrgicas estándar.",
+                "descripcion": (
+                    "Separamos los aceros al carbono simples (serie 10xx, n=87) de los "
+                    "resulfurados (11xx/12xx), al manganeso (15xx) y de baja aleación "
+                    "(41xx, 43xx, etc.). Agrupamos las variantes de texto de procesamiento "
+                    "en 8 categorías metalúrgicas estándar."
+                ),
             },
             {
                 "paso": "3. Correlación con el Contenido de Carbono (%C)",
-                "descripcion": "Calculamos regresiones lineales (r de Pearson y R²) entre el %C promedio y UTS, YS, Dureza HB y Elongación, comparando toda la base contra los aceros 10xx puros para aislar el efecto de la perlita/cementita sin interferencia de aleantes.",
+                "descripcion": (
+                    "Calculamos regresiones lineales (r de Pearson y R²) entre el %C promedio "
+                    "y UTS, YS, Dureza HB y Elongación, comparando toda la base contra los "
+                    "aceros 10xx puros para aislar el efecto de la perlita/cementita sin "
+                    "interferencia de aleantes."
+                ),
             },
             {
                 "paso": "4. Evaluación Estadística (ANOVA y Kruskal-Wallis)",
-                "descripcion": "Evaluamos normalidad (Shapiro-Wilk) y homogeneidad de varianzas (Levene) entre las 4 condiciones principales. Como los grupos están desbalanceados y no cumplen normalidad estricta, acompañamos el ANOVA clásico con la prueba no paramétrica de Kruskal-Wallis.",
+                "descripcion": (
+                    "Evaluamos normalidad (Shapiro-Wilk) y homogeneidad de varianzas (Levene) "
+                    "entre las 4 condiciones principales. Como los grupos están desbalanceados "
+                    "y no cumplen normalidad estricta, acompañamos el ANOVA clásico con la "
+                    "prueba no paramétrica de Kruskal-Wallis."
+                ),
             },
             {
                 "paso": "5. Control de Variables Confusoras (Recocido vs. Normalizado)",
-                "descripcion": "Detectamos que el 100% de los registros recocidos y normalizados del CSV corresponden a aceros aleados. Por ello, los comparamos de forma pareada (mismo grado SAE) para aislar el efecto real de la velocidad de enfriamiento.",
+                "descripcion": (
+                    "Detectamos que el 100% de los registros recocidos y normalizados del CSV "
+                    "corresponden a aceros aleados. Por ello, los comparamos de forma pareada "
+                    "(mismo grado SAE) para aislar el efecto real de la velocidad de enfriamiento."
+                ),
             },
             {
-                "paso": "6. Propuesta Propia: Índice de Tenacidad y Selector",
-                "descripcion": "Definimos un Índice de Compromiso Resistencia–Ductilidad (UTS × Elongación / 100, en MJ/m³ aproximados) e implementamos un filtro interactivo para seleccionar grados SAE según requerimientos de diseño mecánico.",
+                "paso": "6. Índice de Tenacidad, Selector e Ingeniería Aplicada",
+                "descripcion": (
+                    "Definimos un Índice de Compromiso Resistencia–Ductilidad "
+                    "(UTS × Elongación / 100, en MJ/m³ aproximados) acoplado a un selector "
+                    "interactivo, comparador radial, estimador de temple/revenido y laboratorios virtuales."
+                ),
             },
         ],
     }
 
-    salida = {
-        "autores": ["Basurto Valdivieso Erick", "Coronel Reveles Guadalupe"],
+    salida: dict[str, Any] = {
+        "autores": ["Erick Basurto Valdivieso"],
         "resumen_dataset": {
             "total_registros": total_registros,
             "total_grados_unicos": int(df["SAE Grade"].nunique()),
@@ -248,7 +311,10 @@ def main():
         json.dump(salida, f, ensure_ascii=False, indent=2)
 
     print(f"Listo: '{ARCHIVO_SALIDA}' generado correctamente con {total_registros} registros limpios.")
-    print(f"- R² UTS vs %C (Todos): {correlaciones['todos']['UTS']['r2']} -> (Solo 10xx): {correlaciones['solo_10xx']['UTS']['r2']}")
+    print(
+        f"- R² UTS vs %C (Todos): {correlaciones['todos']['UTS']['r2']} -> "
+        f"(Solo 10xx): {correlaciones['solo_10xx']['UTS']['r2']}"
+    )
     print(f"- Pares exactos Recocido vs Normalizado: {len(grados_comunes)} grados SAE.")
 
 
